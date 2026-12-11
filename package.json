@@ -5,6 +5,7 @@
   "description": "Upload your browser bookmarks, tidy them up, download them back. Nothing leaves your browser.",
   "license": "MIT",
   "type": "module",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": ">=22.12"
   },
