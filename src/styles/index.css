@@ -1,0 +1,115 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('./fonts/JetBrainsMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('./fonts/JetBrainsMono-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('./fonts/JetBrainsMono-ExtraBold.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+
+@theme {
+  --color-*: initial;
+  --color-black: #000;
+  --color-white: #fff;
+  /* Contrast on black: soft 13:1, mute 7.5:1, line 3.9:1 (control borders), faint is decoration only. */
+  --color-soft: #cfcfcf;
+  --color-mute: #9b9b9b;
+  --color-line: #6a6a6a;
+  --color-faint: #2e2e2e;
+  --color-raise: #161616;
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, Menlo, monospace;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    scrollbar-color: var(--color-line) #000;
+  }
+  html {
+    background: #000;
+  }
+  body {
+    margin: 0;
+    background: #000;
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    line-height: 1.6;
+    font-variant-ligatures: none;
+    -webkit-font-smoothing: antialiased;
+  }
+  button,
+  summary,
+  [role='button'],
+  label:has(input),
+  select {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: #fff;
+    color: #000;
+  }
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+@utility cursor-blink {
+  &::after {
+    content: '█';
+    margin-left: 0.15em;
+    animation: blink 1.1s steps(1) infinite;
+  }
+}
+
+/* A fine dot screen, the only texture on the page. */
+@utility dither {
+  background-image: radial-gradient(var(--color-faint) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.75);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .cursor-blink::after {
+    animation: none;
+  }
+}

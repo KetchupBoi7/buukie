@@ -232,15 +232,11 @@ export const move = (tree: Tree, ids: Iterable<Id>, target: Id, before?: Id): Tr
 export const remove = (tree: Tree, ids: Iterable<Id>): Tree => {
   const top = topmost(tree, ids)
   if (!top.length) return tree
-  const gone = new Set(top)
-  const nodes = { ...tree.nodes }
+  const gone = new Set(top.flatMap((id) => [id, ...[...walk(tree, id)].map((n) => n.id)]))
+  const nodes = Object.fromEntries(Object.entries(tree.nodes).filter(([id]) => !gone.has(id)))
   for (const parent of new Set(top.map((id) => tree.nodes[id]?.parent as Id))) {
     const folder = nodes[parent] as Folder
     nodes[parent] = { ...folder, children: folder.children.filter((c) => !gone.has(c)) }
-  }
-  for (const id of top) {
-    for (const node of walk(tree, id)) delete nodes[node.id]
-    delete nodes[id]
   }
   return { ...tree, nodes }
 }

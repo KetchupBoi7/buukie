@@ -47,7 +47,7 @@ const PARSERS: Record<Format, (text: string) => Tree> = {
 }
 
 export function importText(text: string, name = ''): Tree {
-  const clean = text.replace(/^﻿/, '')
+  const clean = text.replace(/^\uFEFF/, '')
   const label = name || 'That text'
   if (clean.startsWith('mozLz40')) {
     throw new ImportError(
