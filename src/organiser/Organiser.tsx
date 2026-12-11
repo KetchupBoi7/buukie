@@ -85,7 +85,7 @@ function Header({ searchRef }: { searchRef: React.RefObject<HTMLInputElement | n
         <Button onClick={undo} disabled={!canUndo}>
           Undo
         </Button>
-        <Button onClick={redo} disabled={!canRedo}>
+        <Button className="max-sm:hidden" onClick={redo} disabled={!canRedo}>
           Redo
         </Button>
         <Button look="primary" onClick={() => openDialog({ kind: 'download' })}>

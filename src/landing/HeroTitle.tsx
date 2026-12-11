@@ -4,20 +4,32 @@ import { useCalm } from './useCalm'
 const ASCIIText = lazy(() => import('../reactbits/ASCIIText'))
 const LetterGlitch = lazy(() => import('../reactbits/LetterGlitch'))
 
-const WORDMARK = `██████╗ ██╗   ██╗██╗   ██╗██╗  ██╗██╗███████╗
-██╔══██╗██║   ██║██║   ██║██║ ██╔╝██║██╔════╝
-██████╔╝██║   ██║██║   ██║█████╔╝ ██║█████╗
-██╔══██╗██║   ██║██║   ██║██╔═██╗ ██║██╔══╝
-██████╔╝╚██████╔╝╚██████╔╝██║  ██╗██║███████╗
-╚═════╝  ╚═════╝  ╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝`
+const PIXELS = [
+  '#....................#.....#.......',
+  '#....................#.............',
+  '####...#...#..#...#..#..#..#...###.',
+  '#...#..#...#..#...#..#.#...#..#...#',
+  '#...#..#...#..#...#..##....#..#####',
+  '#...#..#...#..#...#..#.#...#..#....',
+  '####....####...####..#..#..#...###.',
+]
 
+/** The title as square cells, for reduced motion and for browsers without WebGL. */
 const Still = () => (
-  <pre
-    aria-hidden="true"
-    className="grid h-full select-none place-items-center text-[clamp(0.42rem,2.1vw,1.45rem)] leading-[1.1]"
-  >
-    {WORDMARK}
-  </pre>
+  <div aria-hidden="true" className="grid h-full place-items-center">
+    <svg
+      viewBox={`0 0 ${PIXELS[0]?.length} ${PIXELS.length}`}
+      className="w-[min(88%,46rem)] fill-white"
+    >
+      {PIXELS.flatMap((line, y) =>
+        [...line].map((cell, x) =>
+          cell === '#' ? (
+            <rect key={`${x}-${y}`} x={x + 0.05} y={y + 0.05} width={0.9} height={0.9} />
+          ) : null,
+        ),
+      )}
+    </svg>
+  </div>
 )
 
 /** If the graphics fail for any reason, the still title takes over. */
@@ -32,7 +44,7 @@ class Guard extends Component<{ children: ReactNode }, { failed: boolean }> {
 export function HeroTitle() {
   const calm = useCalm()
   return (
-    <div className="relative h-[clamp(9rem,26vw,19rem)]">
+    <div className="relative h-[clamp(5rem,28vw,19rem)]">
       {calm ? (
         <Still />
       ) : (
@@ -56,7 +68,7 @@ export function HeroTitle() {
             <div aria-hidden="true" className="absolute inset-0">
               <ASCIIText
                 text="buukie"
-                asciiFontSize={10}
+                asciiFontSize={innerWidth < 640 ? 6 : 10}
                 fontFamily="'JetBrains Mono', monospace"
                 fontWeight={800}
                 textColor="#ffffff"

@@ -165,7 +165,7 @@ function ListRow({
       </div>
       <div
         role="gridcell"
-        className="flex w-52 shrink-0 justify-end sm:hidden sm:group-focus-within:flex sm:group-hover:flex"
+        className="flex shrink-0 justify-end sm:hidden sm:w-52 sm:group-focus-within:flex sm:group-hover:flex"
       >
         {node.kind === 'link' && isOpenable(node.url) && (
           <a
@@ -174,7 +174,7 @@ function ListRow({
             rel="noopener noreferrer"
             tabIndex={-1}
             aria-label={`Open ${title} in a new tab`}
-            className="px-1 py-1 hover:bg-white hover:text-black"
+            className="hidden px-1 py-1 hover:bg-white hover:text-black sm:block"
             onClick={(e) => e.stopPropagation()}
           >
             [ Open ]
@@ -341,7 +341,7 @@ export function List({ nodes, flat }: { nodes: Node[]; flat: boolean }) {
       aria-activedescendant={cursor ? `row-${cursor.id}` : undefined}
       tabIndex={0}
       onKeyDown={onKeyDown}
-      className="group/grid min-h-0 flex-1 overflow-y-auto overflow-x-hidden -outline-offset-2"
+      className="group/grid min-h-0 flex-1 overflow-y-auto overflow-x-hidden outline-none"
       {...dropProps('tree', folder)}
     >
       <div role="presentation" className="relative" style={{ height: virtual.getTotalSize() }}>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { splitTags } from '../../lib/html'
 import { insert, makeLink, nowSeconds, pathLabel, updateNode } from '../../lib/tree'
 import type { Id, Link } from '../../lib/types'
-import { tidyUrl } from '../../lib/url'
+import { isOpenable, tidyUrl } from '../../lib/url'
 import { closeDialog, commit, useStore, useTree } from '../../store/store'
 import { Button, Dialog, Field, Input, TextArea } from '../../ui/ui'
 
@@ -115,7 +115,21 @@ function LinkForm({ link }: { link?: Link }) {
           <TextArea {...props} rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
         )}
       </Field>
-      {link && <p className="text-sm text-mute">In {pathLabel(tree, link.parent)}</p>}
+      {link && (
+        <p className="flex flex-wrap justify-between gap-x-4 text-sm text-mute">
+          <span>In {pathLabel(tree, link.parent)}</span>
+          {isOpenable(link.url) && (
+            <a
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:text-white"
+            >
+              Open in a new tab
+            </a>
+          )}
+        </p>
+      )}
     </Dialog>
   )
 }
