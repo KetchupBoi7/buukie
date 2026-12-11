@@ -1,0 +1,6 @@
+dist
+node_modules
+pnpm-lock.yaml
+src/reactbits
+playwright-report
+test-results
