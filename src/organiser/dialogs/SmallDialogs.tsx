@@ -265,7 +265,7 @@ export function AddDialog() {
             type="file"
             multiple
             accept=".html,.htm,.json,.csv,.tsv,.txt,.md"
-            className="w-full border border-line p-2 file:mr-4 file:border-0 file:bg-white file:px-3 file:py-1 file:text-black"
+            className="w-full border border-line p-2 file:mr-4 file:border-0 file:bg-pick file:px-3 file:py-1 file:text-onpick"
             onChange={(e) => {
               const files = [...(e.target.files ?? [])]
               closeDialog()
@@ -339,7 +339,7 @@ export function ShortcutsDialog() {
       <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
         {SHORTCUTS.map(([keys, what]) => (
           <div key={keys} className="contents">
-            <dt className="font-bold">{keys}</dt>
+            <dt className="font-display">{keys}</dt>
             <dd className="text-soft">{what}</dd>
           </div>
         ))}

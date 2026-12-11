@@ -118,7 +118,7 @@ export function DragArea({ flat, children }: { flat: boolean; children: ReactNod
       <DropContext value={drop}>{children}</DropContext>
       <DragOverlay dropAnimation={null} style={{ pointerEvents: 'none', width: 'max-content' }}>
         {first && (
-          <div className="max-w-80 truncate border border-white bg-black px-3 py-1">
+          <div className="paper pixel-edge max-w-80 truncate px-3 py-1">
             {dragging.length > 1 ? plural(dragging.length, 'item') : titleOf(tree.nodes[first])}
           </div>
         )}

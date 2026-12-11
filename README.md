@@ -80,7 +80,7 @@ src/store       the bookmark tree, undo history and saved draft
 src/organiser   the organiser
 src/landing     the landing page
 src/ui          buttons, boxes, dialogs
-src/reactbits   third-party animated components
+src/pixel       the pixel-art library and its sprites
 privacy         the privacy page
 e2e             browser tests
 ```
@@ -90,13 +90,9 @@ e2e             browser tests
 - Install it as an app that works offline
 - Your own auto-organise rules
 - Compare two bookmark files
-- A light theme
 
 Two things are left out on purpose. Checking for dead links needs a server, and AI sorting would mean sending your bookmarks to someone else.
 
 ## Licence
 
-[MIT](LICENSE), except for two third-party parts:
-
-- `src/reactbits` is from [React Bits](https://reactbits.dev), under [its own licence](src/reactbits/NOTICE.md).
-- The JetBrains Mono font is under the [Open Font License](src/styles/fonts/OFL.txt).
+[MIT](LICENSE). The pixel art was drawn for buukie. The fonts, Jersey 10 and Jersey 20, are under the [Open Font License](src/styles/fonts/OFL.txt).

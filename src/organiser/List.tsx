@@ -14,27 +14,29 @@ import {
   useStore,
   useTree,
 } from '../store/store'
+import { Book, Tick } from '../ui/Pixels'
 import { Button } from '../ui/ui'
+import { COVERS, coverFor } from '../pixel/art'
 import { deleteItems, nudge, titleOf } from './actions'
 import { dropProps, useDrop } from './dnd'
 
 const ROW = 46
-const ROW_WITH_PATH = 60
+const ROW_WITH_PATH = 68
 
 function SiteIcon({ node }: { node: Node }) {
   if (node.kind === 'folder') {
-    return (
-      <span aria-hidden="true" className="w-4 shrink-0 text-center">
-        ▸
-      </span>
-    )
+    return <Book name={titleOf(node)} className="size-6 shrink-0" />
   }
   if (node.icon?.startsWith('data:image/')) {
-    return <img src={node.icon} alt="" width={16} height={16} className="size-4 grayscale" />
+    return <img src={node.icon} alt="" width={16} height={16} className="mx-1 size-4 shrink-0" />
   }
   const letter = siteLabel(node.url).charAt(0).toUpperCase() || '?'
   return (
-    <span aria-hidden="true" className="grid size-4 place-items-center bg-faint text-[10px]">
+    <span
+      aria-hidden="true"
+      style={{ background: COVERS[coverFor(letter)][1] }}
+      className="grid size-6 shrink-0 place-items-center text-sm leading-none text-[#fff3d6]"
+    >
       {letter}
     </span>
   )
@@ -85,18 +87,18 @@ function ListRow({
         node.kind === 'folder' ? openFolder(node.id) : openDialog({ kind: 'edit', id: node.id })
       }
       style={{ height, transform: `translateY(${top}px)` }}
-      className={`group absolute inset-x-0 top-0 flex cursor-default select-none items-center border-b border-faint pr-2 ${
-        target === 'into' ? 'bg-white text-black' : selected ? 'bg-raise' : 'hover:bg-raise'
+      className={`group absolute inset-x-0 top-0 flex cursor-default select-none items-center border-b-2 border-faint pr-2 ${
+        target === 'into' ? 'bg-pick text-onpick' : selected ? 'bg-raise' : 'hover:bg-raise'
       } ${isDragging ? 'opacity-40' : ''} ${
         cursor
-          ? 'group-focus-visible/grid:outline-2 group-focus-visible/grid:-outline-offset-2 group-focus-visible/grid:outline-white'
+          ? 'group-focus-visible/grid:outline-3 group-focus-visible/grid:-outline-offset-3 group-focus-visible/grid:outline-focus'
           : ''
       }`}
     >
       {(target === 'before' || target === 'after') && (
         <span
           aria-hidden="true"
-          className={`absolute inset-x-0 z-10 h-0.5 bg-white ${target === 'before' ? '-top-px' : '-bottom-px'}`}
+          className={`absolute inset-x-0 z-10 h-1 bg-pick ${target === 'before' ? '-top-px' : '-bottom-px'}`}
         />
       )}
       <div role="gridcell" className="shrink-0">
@@ -106,14 +108,14 @@ function ListRow({
           role="checkbox"
           aria-checked={selected}
           aria-label={`Select ${title}`}
-          className={`grid h-11 w-14 place-items-center ${selected || target === 'into' ? '' : 'text-mute hover:text-white'}`}
+          className={`group grid h-11 w-14 place-items-center ${selected || target === 'into' ? '' : 'text-mute hover:text-ink'}`}
           onClick={(e) => {
             e.stopPropagation()
             toggleSelected(node.id)
           }}
           onDoubleClick={(e) => e.stopPropagation()}
         >
-          {selected ? '[x]' : '[ ]'}
+          <Tick on={selected} />
         </button>
       </div>
       <div role="gridcell" className="flex min-w-0 flex-1 items-center gap-3">
@@ -124,7 +126,7 @@ function ListRow({
               <button
                 type="button"
                 tabIndex={-1}
-                className="truncate font-bold hover:underline"
+                className="truncate hover:underline"
                 onClick={(e) => {
                   e.stopPropagation()
                   openFolder(node.id)
@@ -159,7 +161,7 @@ function ListRow({
       </div>
       <div
         role="gridcell"
-        className={`hidden w-52 shrink-0 truncate pl-4 text-right text-sm sm:block ${target === 'into' ? '' : 'text-mute'} group-hover:hidden group-focus-within:hidden`}
+        className={`hidden w-52 shrink-0 truncate pl-4 text-right sm:block ${target === 'into' ? '' : 'text-mute'} group-hover:hidden group-focus-within:hidden`}
       >
         {node.kind === 'folder' ? count.toLocaleString() : siteLabel(node.url)}
       </div>
@@ -174,13 +176,15 @@ function ListRow({
             rel="noopener noreferrer"
             tabIndex={-1}
             aria-label={`Open ${title} in a new tab`}
-            className="hidden px-1 py-1 hover:bg-white hover:text-black sm:block"
+            className="mr-1 hidden px-2 pb-1.5 pt-1 text-pick underline underline-offset-4 sm:block"
             onClick={(e) => e.stopPropagation()}
           >
-            [ Open ]
+            Open
           </a>
         )}
         <Button
+          look="quiet"
+          className="!text-pick"
           tabIndex={-1}
           aria-label={`Edit ${title}`}
           onClick={(e) => {
@@ -199,9 +203,7 @@ function Empty({ flat }: { flat: boolean }) {
   return (
     <div className="grid h-full place-items-center p-8 text-center">
       <div>
-        <pre aria-hidden="true" className="mb-4 leading-tight text-mute">
-          {'┌───────┐\n│       │\n│       │\n└───────┘'}
-        </pre>
+        <Book name="empty" className="mx-auto mb-4 size-16" />
         {flat ? (
           <>
             <p className="mb-2">Nothing matches.</p>

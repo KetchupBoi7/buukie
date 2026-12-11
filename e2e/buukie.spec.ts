@@ -321,15 +321,19 @@ test.describe('accessibility', () => {
 })
 
 test('reduced motion turns the animations off', async ({ page }) => {
-  const hasWebgl = await page.evaluate(
-    () => document.createElement('canvas').getContext('webgl2') !== null,
-  )
-  if (hasWebgl) await expect(page.locator('canvas').first()).toBeAttached()
+  const room = page.getByRole('img', { name: /library/ })
+  const moves = async () => {
+    const look = () => room.evaluate((el) => (el as HTMLCanvasElement).toDataURL())
+    const before = await look()
+    await page.waitForTimeout(1200)
+    return (await look()) !== before
+  }
+  expect(await moves()).toBe(true)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Sort out your bookmarks' })).toBeVisible()
-  await page.waitForTimeout(500)
-  expect(await page.locator('canvas').count()).toBe(0)
+  await expect(room).toBeVisible()
+  await page.waitForTimeout(300)
+  expect(await moves()).toBe(false)
 })
 
 test('fits a phone without sideways scrolling', async ({ page }) => {

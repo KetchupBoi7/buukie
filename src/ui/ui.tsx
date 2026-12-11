@@ -8,26 +8,19 @@ import {
   type TextareaHTMLAttributes,
 } from 'react'
 import { closeDialog } from '../store/store'
+import { Tick } from './Pixels'
 
 type Look = 'plain' | 'primary' | 'danger' | 'quiet'
 
 const LOOKS: Record<Look, string> = {
-  plain: 'text-white hover:bg-white hover:text-black',
-  primary: 'bg-white text-black font-bold hover:bg-soft',
-  danger: 'text-white outline-offset-2 hover:bg-white hover:text-black',
-  quiet: 'text-mute hover:text-white',
+  plain:
+    'pixel-button text-[#fff3d6] [--face:#7a4c38] [--lit:#8d5b42] [--shade:#55322c] px-3 pt-1 pb-1.5',
+  primary:
+    'pixel-button text-[#2e1c22] [--face:#f2c14e] [--lit:#ffd978] [--shade:#c48a2f] px-3 pt-1 pb-1.5',
+  danger:
+    'pixel-button text-[#fff3d6] [--face:#9c3445] [--lit:#b34153] [--shade:#6d2331] px-3 pt-1 pb-1.5',
+  quiet: 'px-2 py-1 text-mute underline underline-offset-4 hover:text-ink',
 }
-
-const buttonClass = (look: Look) =>
-  `inline-flex items-center justify-center whitespace-nowrap px-1 py-1 disabled:pointer-events-none disabled:text-line ${LOOKS[look]}`
-
-const Brackets = ({ look, children }: { look: Look; children: ReactNode }) => (
-  <>
-    <span aria-hidden="true">{look === 'danger' ? '[!' : '['}&nbsp;</span>
-    {children}
-    <span aria-hidden="true">&nbsp;]</span>
-  </>
-)
 
 export function Button({
   look = 'plain',
@@ -36,60 +29,13 @@ export function Button({
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { look?: Look }) {
   return (
-    <button type="button" className={`${buttonClass(look)} ${className}`} {...rest}>
-      <Brackets look={look}>{children}</Brackets>
-    </button>
-  )
-}
-
-export function ButtonLink({
-  look = 'plain',
-  className = '',
-  children,
-  href,
-}: {
-  look?: Look
-  className?: string
-  children: ReactNode
-  href: string
-}) {
-  return (
-    <a href={href} className={`${buttonClass(look)} ${className}`}>
-      <Brackets look={look}>{children}</Brackets>
-    </a>
-  )
-}
-
-/** Box-drawing corners over a plain border, so the lines stay crisp at any size. */
-export const Corners = () => (
-  <span aria-hidden="true" className="pointer-events-none select-none leading-none text-white">
-    <span className="absolute -left-px -top-px size-2 border-l border-t" />
-    <span className="absolute -right-px -top-px size-2 border-r border-t" />
-    <span className="absolute -bottom-px -left-px size-2 border-b border-l" />
-    <span className="absolute -bottom-px -right-px size-2 border-b border-r" />
-  </span>
-)
-
-/** A bordered panel whose title sits in the top line, like a terminal window. */
-export function Box({
-  title,
-  children,
-  className = '',
-}: {
-  title?: ReactNode
-  children: ReactNode
-  className?: string
-}) {
-  return (
-    <div className={`relative border border-line ${className}`}>
-      <Corners />
-      {title && (
-        <div className="absolute -top-[0.8em] left-4 max-w-[calc(100%-2rem)] truncate bg-black px-2 text-mute">
-          {title}
-        </div>
-      )}
+    <button
+      type="button"
+      className={`inline-flex items-center justify-center whitespace-nowrap ${LOOKS[look]} ${className}`}
+      {...rest}
+    >
       {children}
-    </div>
+    </button>
   )
 }
 
@@ -109,9 +55,8 @@ export function Checkbox({
   radio?: boolean
   name?: string
 }) {
-  const marks = radio ? ['( )', '(•)'] : ['[ ]', '[x]']
   return (
-    <label className="group flex cursor-pointer items-baseline gap-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-white">
+    <label className="group flex min-h-7 cursor-pointer items-start gap-3 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
       <input
         type={radio ? 'radio' : 'checkbox'}
         className="sr-only"
@@ -120,11 +65,8 @@ export function Checkbox({
         aria-label={label}
         onChange={(e) => onChange(e.target.checked)}
       />
-      <span
-        aria-hidden="true"
-        className={`shrink-0 whitespace-pre ${checked ? 'text-white' : 'text-mute group-hover:text-white'}`}
-      >
-        {marks[Number(checked)]}
+      <span className="flex h-7 items-center">
+        <Tick on={checked} radio={radio} />
       </span>
       {children && <span className="min-w-0 flex-1">{children}</span>}
     </label>
@@ -132,7 +74,7 @@ export function Checkbox({
 }
 
 const field =
-  'w-full border border-line bg-black px-3 py-2 text-white placeholder:text-mute focus:border-white'
+  'w-full border-2 border-line bg-ground px-3 py-1.5 text-ink placeholder:text-mute focus:border-ink'
 
 export const Input = ({ className = '', ...rest }: InputHTMLAttributes<HTMLInputElement>) => (
   <input className={`${field} ${className}`} autoComplete="off" spellCheck={false} {...rest} />
@@ -169,8 +111,8 @@ export function Field({
         ...(error ? { 'aria-invalid': true as const } : {}),
       })}
       {note && (
-        <p id={`${id}-note`} className={`mt-1 text-sm ${error ? 'text-white' : 'text-mute'}`}>
-          {error ? `[!] ${error}` : note}
+        <p id={`${id}-note`} className={`mt-1 text-sm ${error ? 'text-pick' : 'text-mute'}`}>
+          {error ?? note}
         </p>
       )}
     </div>
@@ -210,7 +152,7 @@ export function Dialog({
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      className={`m-auto max-h-[85dvh] w-[calc(100vw-2rem)] overflow-visible bg-black p-0 text-white ${wide ? 'max-w-3xl' : 'max-w-lg'}`}
+      className={`m-auto max-h-[85dvh] w-[calc(100vw-2rem)] overflow-visible bg-transparent p-0 text-ink ${wide ? 'max-w-3xl' : 'max-w-lg'}`}
       onCancel={(e) => {
         e.preventDefault()
         closeDialog()
@@ -220,32 +162,30 @@ export function Dialog({
         if (e.target === e.currentTarget) closeDialog()
       }}
     >
-      <Box>
-        <form
-          className="flex max-h-[85dvh] flex-col"
-          onSubmit={(e) => {
-            e.preventDefault()
-            onSubmit?.()
-          }}
-        >
-          <div className="flex items-center justify-between gap-4 border-b border-faint px-5 py-3">
-            <h2 id={titleId} className="truncate font-bold">
-              {title}
-            </h2>
-            <Button look="quiet" onClick={closeDialog}>
-              Close
-            </Button>
+      <form
+        className="paper pixel-edge m-1 flex max-h-[calc(85dvh-8px)] flex-col"
+        onSubmit={(e) => {
+          e.preventDefault()
+          onSubmit?.()
+        }}
+      >
+        <div className="wood plank flex items-center justify-between gap-4 px-5 py-3">
+          <h2 id={titleId} className="truncate font-display text-3xl leading-none">
+            {title}
+          </h2>
+          <Button look="quiet" onClick={closeDialog}>
+            Close
+          </Button>
+        </div>
+        <div data-body className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+          {children}
+        </div>
+        {actions && (
+          <div className="flex flex-wrap justify-end gap-3 border-t-2 border-faint px-5 py-3">
+            {actions}
           </div>
-          <div data-body className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-            {children}
-          </div>
-          {actions && (
-            <div className="flex flex-wrap justify-end gap-3 border-t border-faint px-5 py-3">
-              {actions}
-            </div>
-          )}
-        </form>
-      </Box>
+        )}
+      </form>
     </dialog>
   )
 }

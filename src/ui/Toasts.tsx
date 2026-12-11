@@ -1,5 +1,5 @@
 import { dismissToast, undo, useStore } from '../store/store'
-import { Button, Corners } from './ui'
+import { Button } from './ui'
 
 export function Toasts() {
   const toasts = useStore((s) => s.toasts)
@@ -7,18 +7,14 @@ export function Toasts() {
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex flex-col items-center gap-2"
+      className="pointer-events-none fixed inset-x-4 bottom-28 z-50 flex flex-col items-center gap-2"
     >
       {toasts.map((t) => (
         <div
           key={t.id}
-          className="pointer-events-auto relative flex max-w-xl items-center gap-4 border border-white bg-black py-2 pl-4 pr-2"
+          className="paper pixel-edge pointer-events-auto flex max-w-xl items-center gap-4 py-2 pl-4 pr-2"
         >
-          <Corners />
-          <span className="min-w-0 break-words">
-            {t.error && <span aria-hidden="true">[!] </span>}
-            {t.text}
-          </span>
+          <span className="min-w-0 break-words">{t.text}</span>
           {t.undo ? (
             <Button onClick={undo}>Undo</Button>
           ) : (

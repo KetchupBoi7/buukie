@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { COVERS, type Cover } from '../pixel/art'
+import { Button } from '../ui/ui'
 
 type Order = 'messy' | 'name' | 'folder'
 
 const GAP = 4
 const FOLDER_GAP = 28
-const TALL = 190
+const TALL = 208
+const GOLD = '#e9bd5f'
 
 /** Ordered so that any number taken from the front is a fair mix of folders. */
 const BOOKS: { site: string; folder: string }[] = [
@@ -34,11 +37,11 @@ const BOOKS: { site: string; folder: string }[] = [
 ]
 const FOLDERS = ['Dev', 'Learning', 'Shopping', 'Video']
 
-const COVERS: Record<string, string> = {
-  Dev: 'bg-white text-black border-white',
-  Learning: 'bg-black text-white border-line',
-  Shopping: 'bg-[#8a8a8a] text-black border-[#8a8a8a]',
-  Video: 'bg-[#333] text-white border-[#333]',
+const FOLDER_COVERS: Record<string, Cover> = {
+  Dev: 'blue',
+  Learning: 'green',
+  Shopping: 'red',
+  Video: 'purple',
 }
 
 const ORDERS: { id: Order; label: string }[] = [
@@ -102,64 +105,70 @@ export function Shelf() {
 
   return (
     <div>
-      <div
-        ref={box}
-        role="img"
-        aria-label="Bookmarks drawn as books on a shelf, sorted into folders"
-        className="relative overflow-hidden"
-        style={{ height: TALL + 22 }}
-      >
-        {BOOKS.map(({ site, folder }, i) => {
-          const x = places.get(site)
-          if (x === undefined) return null
-          const lean = order === 'messy' ? ((i * 37) % 13) - 6 : 0
-          const lift = order === 'messy' ? (i * 23) % 14 : 0
-          return (
-            <span
-              key={site}
-              aria-hidden="true"
-              className={`absolute bottom-0 flex origin-bottom items-center justify-center overflow-hidden border transition-transform duration-700 ease-in-out ${COVERS[folder]}`}
-              style={{
-                width: book,
-                height: 110 + site.length * 4.4,
-                maxHeight: TALL,
-                transitionDelay: `${i * 18}ms`,
-                transform: `translate(${left + x}px, ${-lift}px) rotate(${lean}deg)`,
-              }}
-            >
-              <span className="rotate-180 whitespace-nowrap text-sm [writing-mode:vertical-rl]">
-                {site}
-              </span>
-            </span>
-          )
-        })}
-      </div>
-      <div aria-hidden="true" className="h-[5px] border-y border-white" />
-      <div className="relative mt-2 h-7 overflow-hidden" aria-hidden="true">
-        {FOLDERS.map((f) => (
-          <span
-            key={f}
-            className={`absolute left-0 top-0 text-mute transition-opacity duration-500 ${order === 'folder' && labels.has(f) ? 'opacity-100 delay-700' : 'opacity-0'}`}
-            style={{ transform: `translateX(${left + (labels.get(f) ?? 0)}px)` }}
+      <div className="pixel-edge bg-[#7a4c38] p-3 sm:p-4">
+        <div className="bg-[#331d20] px-3 pt-5">
+          <div
+            ref={box}
+            role="img"
+            aria-label="Bookmarks drawn as books on a shelf, sorted into folders"
+            className="relative overflow-hidden"
+            style={{ height: TALL + 22 }}
           >
-            {f}
-          </span>
-        ))}
+            {BOOKS.map(({ site, folder }, i) => {
+              const x = places.get(site)
+              if (x === undefined) return null
+              const lean = order === 'messy' ? ((i * 37) % 13) - 6 : 0
+              const [dark, cover, light] = COVERS[FOLDER_COVERS[folder] ?? 'red']
+              const lift = order === 'messy' ? (i * 23) % 14 : 0
+              return (
+                <span
+                  key={site}
+                  aria-hidden="true"
+                  className="absolute bottom-0 left-0 flex origin-bottom items-center justify-center overflow-hidden transition-transform duration-700 ease-in-out"
+                  style={{
+                    width: book,
+                    background: cover,
+                    boxShadow: `inset 4px 4px 0 ${light}, inset -4px 0 0 ${dark}, inset 0 14px 0 ${cover}, inset 4px 18px 0 ${GOLD}, inset 0 -12px 0 ${dark}, inset 0 -16px 0 ${GOLD}`,
+                    height: 122 + site.length * 4.6,
+                    maxHeight: TALL,
+                    transitionDelay: `${i * 18}ms`,
+                    transform: `translate(${left + x}px, ${-lift}px) rotate(${lean}deg)`,
+                  }}
+                >
+                  <span className="rotate-180 whitespace-nowrap text-base leading-none text-[#fff3d6] [writing-mode:vertical-rl]">
+                    {site}
+                  </span>
+                </span>
+              )
+            })}
+          </div>
+        </div>
+        <div aria-hidden="true" className="shelf-edge" />
+        <div className="relative mt-3 h-9 overflow-hidden px-3" aria-hidden="true">
+          {FOLDERS.map((f) => (
+            <span
+              key={f}
+              className={`absolute left-3 top-0 bg-candle px-2.5 leading-8 text-[#2e1c22] transition-opacity duration-500 ${order === 'folder' && labels.has(f) ? 'opacity-100 delay-700' : 'opacity-0'}`}
+              style={{ transform: `translateX(${left + (labels.get(f) ?? 0)}px)` }}
+            >
+              {f}
+            </span>
+          ))}
+        </div>
       </div>
-      <div role="group" aria-label="Arrange the shelf" className="mt-2 flex justify-center gap-2">
+      <div role="group" aria-label="Arrange the shelf" className="mt-5 flex justify-center gap-2">
         {ORDERS.map((o) => (
-          <button
+          <Button
             key={o.id}
-            type="button"
+            look={order === o.id ? 'primary' : 'plain'}
             aria-pressed={order === o.id}
             onClick={() => {
               touched.current = true
               setOrder(o.id)
             }}
-            className={`px-3 py-1 ${order === o.id ? 'bg-white text-black' : 'text-mute hover:text-white'}`}
           >
             {o.label}
-          </button>
+          </Button>
         ))}
       </div>
     </div>

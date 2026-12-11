@@ -4,7 +4,6 @@ import { IncomingDialog } from './organiser/dialogs/IncomingDialog'
 import { loadDraft } from './store/draft'
 import { openTree, upload, useStore } from './store/store'
 import { Toasts } from './ui/Toasts'
-import { Corners } from './ui/ui'
 
 const Organiser = lazy(() => import('./organiser/Organiser'))
 
@@ -79,9 +78,8 @@ export function App() {
       {dialog?.kind === 'incoming' && <IncomingDialog incoming={dialog.tree} />}
       <Toasts />
       {dropping && (
-        <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-black/85 p-6">
-          <div className="relative border border-white bg-black px-10 py-8 text-xl font-bold">
-            <Corners />
+        <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-night/85 p-6">
+          <div className="paper pixel-edge px-10 py-8 font-display text-4xl leading-none">
             Drop your bookmarks file
           </div>
         </div>

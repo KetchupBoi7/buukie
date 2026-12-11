@@ -64,7 +64,7 @@ export function Picker<T extends PickerItem>({
           setAt(0)
         }}
         onKeyDown={onKeyDown}
-        className="w-full border border-line bg-black px-3 py-2 placeholder:text-mute focus:border-white"
+        className="w-full border-2 border-line bg-ground px-3 py-1.5 placeholder:text-mute focus:border-ink"
       />
       <ul
         ref={list}
@@ -81,7 +81,7 @@ export function Picker<T extends PickerItem>({
             aria-selected={i === active}
             onMouseMove={() => setAt(i)}
             onClick={() => onPick(item)}
-            className={`flex cursor-pointer items-baseline gap-4 px-3 py-1.5 ${i === active ? 'bg-white text-black' : ''}`}
+            className={`flex cursor-pointer items-baseline gap-4 px-3 py-1.5 ${i === active ? 'bg-pick text-onpick' : ''}`}
           >
             <span className="min-w-0 flex-1 truncate">{item.label}</span>
             {item.detail && (

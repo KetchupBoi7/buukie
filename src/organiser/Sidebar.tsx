@@ -4,6 +4,7 @@ import { allTags } from '../lib/search'
 import { countAll, subfolders } from '../lib/tree'
 import type { Folder, Id } from '../lib/types'
 import { openDialog, openFolder, setQuery, toggleExpanded, useStore, useTree } from '../store/store'
+import { Book, Glyph } from '../ui/Pixels'
 import { Button } from '../ui/ui'
 import { titleOf } from './actions'
 import { dropProps, useDrop } from './dnd'
@@ -53,25 +54,26 @@ function TreeRow({
       style={{ paddingLeft: `${level * 1.1 + 0.5}rem` }}
       className={`flex cursor-pointer select-none items-center gap-2 py-1 pr-3 -outline-offset-2 ${
         target
-          ? 'bg-white text-black'
+          ? 'bg-pick text-onpick'
           : current
-            ? 'bg-raise font-bold text-white'
-            : 'text-soft hover:bg-raise hover:text-white'
+            ? 'bg-raise text-ink shadow-[inset_4px_0_0_var(--pick)]'
+            : 'text-soft hover:bg-raise hover:text-ink'
       }`}
     >
       <span
         aria-hidden="true"
-        className="w-4 shrink-0 text-center"
+        className="grid h-6 w-4 shrink-0 place-items-center"
         onClick={(e) => {
           if (!hasChildren || isRoot) return
           e.stopPropagation()
           toggleExpanded(folder.id)
         }}
       >
-        {hasChildren ? (open ? '▾' : '▸') : ''}
+        {hasChildren && <Glyph name="right" className={`h-3 ${open ? 'rotate-90' : ''}`} />}
       </span>
+      <Book name={titleOf(folder)} className="size-5 shrink-0" />
       <span className="min-w-0 flex-1 truncate">{titleOf(folder)}</span>
-      <span className={`text-sm ${target ? '' : 'text-mute'}`}>{count.toLocaleString()}</span>
+      <span className={target ? '' : 'text-mute'}>{count.toLocaleString()}</span>
     </div>
   )
 }
@@ -149,7 +151,7 @@ function Tags() {
   if (!tags.length) return null
   return (
     <section aria-labelledby="tags-title" className="mt-6 px-3">
-      <h2 id="tags-title" className="mb-1 text-mute">
+      <h2 id="tags-title" className="mb-1 font-display text-2xl leading-none">
         Tags
       </h2>
       <div className="flex flex-wrap gap-x-3 gap-y-1">
@@ -161,7 +163,7 @@ function Tags() {
               type="button"
               aria-pressed={on}
               onClick={() => setQuery(on ? '' : `tag:${tag}`)}
-              className={`max-w-full truncate px-1 ${on ? 'bg-white text-black' : 'text-soft hover:text-white hover:underline'}`}
+              className={`max-w-full truncate px-1 ${on ? 'bg-pick text-onpick' : 'text-soft hover:text-ink hover:underline'}`}
             >
               #{tag} <span className={on ? '' : 'text-mute'}>{count}</span>
             </button>
@@ -180,17 +182,27 @@ export function Sidebar() {
         <FolderTree />
         <Tags />
       </div>
-      <div className="flex flex-col items-start gap-0.5 border-t border-faint p-3">
-        <Button look="primary" className="mb-1" onClick={() => openDialog({ kind: 'organise' })}>
+      <div className="flex flex-wrap gap-1 border-t-4 border-night p-3">
+        <Button
+          look="primary"
+          className="w-[calc(100%-6px)]"
+          onClick={() => openDialog({ kind: 'organise' })}
+        >
           Auto-organise
         </Button>
-        <Button onClick={() => openDialog({ kind: 'clean' })}>Clean up</Button>
-        <Button onClick={() => openDialog({ kind: 'add' })}>Add bookmarks</Button>
-        <Button onClick={() => openDialog({ kind: 'start-over' })}>Start over</Button>
-        <p className="mt-2 text-sm text-mute">
+        <Button className="w-[calc(100%-6px)]" onClick={() => openDialog({ kind: 'add' })}>
+          Add bookmarks
+        </Button>
+        <Button className="flex-1" onClick={() => openDialog({ kind: 'clean' })}>
+          Clean up
+        </Button>
+        <Button className="flex-1" onClick={() => openDialog({ kind: 'start-over' })}>
+          Start over
+        </Button>
+        <p className="mt-1 text-sm text-mute">
           {saved
             ? 'Your work is saved in this browser only.'
-            : '[!] This browser blocked saving. Download before you close the tab.'}
+            : 'This browser blocked saving. Download before you close the tab.'}
         </p>
       </div>
     </nav>

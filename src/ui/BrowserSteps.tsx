@@ -97,7 +97,7 @@ function Tabs({ label, render }: { label: string; render: (guide: Guide) => Reac
       <div
         role="tablist"
         aria-label={label}
-        className="flex flex-wrap gap-x-1 border-b border-line"
+        className="flex flex-wrap gap-1 border-b-4 border-pick"
         onKeyDown={onKeyDown}
       >
         {GUIDES.map((g, i) => (
@@ -113,7 +113,7 @@ function Tabs({ label, render }: { label: string; render: (guide: Guide) => Reac
             aria-controls={`${id}-panel`}
             tabIndex={i === at ? 0 : -1}
             onClick={() => setAt(i)}
-            className={`px-3 py-2 ${i === at ? 'bg-white font-bold text-black' : 'text-mute hover:text-white'}`}
+            className={`px-3 pb-1 pt-1.5 ${i === at ? 'bg-pick text-onpick' : 'bg-raise text-soft hover:bg-faint hover:text-ink'}`}
           >
             {g.name}
           </button>
@@ -146,9 +146,9 @@ export const ExportSteps = () => (
 /** Browsers add imported bookmarks to what is there, so replacing needs care. */
 export const ImportSteps = () => (
   <>
-    <h3 className="mb-2 font-bold">Put them back in your browser</h3>
+    <h3 className="mb-2 font-display text-2xl leading-none">Put them back in your browser</h3>
     <Tabs label="Your browser" render={(g) => <Steps steps={g.importing} />} />
-    <h3 className="mb-2 mt-6 font-bold">Then remove the old ones</h3>
+    <h3 className="mb-2 mt-6 font-display text-2xl leading-none">Then remove the old ones</h3>
     <p className="max-w-[65ch] text-soft">
       Importing adds to your bookmarks and does not replace them. Check that the new ones look
       right, then delete the old copies. Keep the file you first exported until you are happy, so

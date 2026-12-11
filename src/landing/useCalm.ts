@@ -8,16 +8,6 @@ const subscribe = (notify: () => void) => {
   return () => media.removeEventListener('change', notify)
 }
 
-let webgl: boolean | undefined
-const hasWebgl = () => {
-  if (webgl === undefined) {
-    const gl = document.createElement('canvas').getContext('webgl2')
-    webgl = gl !== null
-    gl?.getExtension('WEBGL_lose_context')?.loseContext()
-  }
-  return webgl
-}
-
-/** True when animated graphics should stay off: by choice, or because they cannot run. */
+/** True when the visitor has asked for less motion. */
 export const useCalm = (): boolean =>
-  useSyncExternalStore(subscribe, () => matchMedia(query).matches || !hasWebgl())
+  useSyncExternalStore(subscribe, () => matchMedia(query).matches)

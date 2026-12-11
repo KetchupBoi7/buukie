@@ -1,40 +1,17 @@
-import { lazy, Suspense, useRef, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { linksUnder } from '../lib/tree'
 import { resumeDraft, trySample, upload, useStore } from '../store/store'
 import { ExportSteps } from '../ui/BrowserSteps'
-import { Box, Button, plural } from '../ui/ui'
-import { HeroTitle } from './HeroTitle'
+import { Glyph, StepIcon } from '../ui/Pixels'
+import { Button, plural } from '../ui/ui'
+import { Library } from './Library'
 import { Shelf } from './Shelf'
-import { useCalm } from './useCalm'
 
-const DecryptedText = lazy(() => import('../reactbits/DecryptedText'))
 const REPO = 'https://github.com/KetchupBoi7/buukie'
 
-function Heading({ children }: { children: string }) {
-  const calm = useCalm()
-  return (
-    <h2 className="mb-8 text-3xl font-extrabold tracking-tight md:text-4xl" aria-label={children}>
-      {calm ? (
-        children
-      ) : (
-        <Suspense fallback={children}>
-          <DecryptedText
-            text={children}
-            animateOn="view"
-            sequential
-            speed={28}
-            characters="[]{}<>/|-_=+*#"
-            encryptedClassName="text-mute"
-          />
-        </Suspense>
-      )}
-    </h2>
-  )
-}
-
 const Section = ({ id, title, children }: { id?: string; title: string; children: ReactNode }) => (
-  <section id={id} className="mx-auto max-w-7xl scroll-mt-8 px-5 py-12 md:py-16">
-    <Heading>{title}</Heading>
+  <section id={id} className="mx-auto max-w-6xl scroll-mt-8 px-5 py-12 md:py-14">
+    <h2 className="mb-7 font-display text-5xl leading-none">{title}</h2>
     {children}
   </section>
 )
@@ -48,63 +25,65 @@ function UploadBox() {
   return (
     <div className="space-y-6">
       {open && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border border-white px-5 py-3">
+        <div className="wood pixel-edge flex flex-wrap items-center justify-between gap-3 px-5 py-2">
           <span>You have {plural(linksUnder(open).length, 'bookmark')} in progress.</span>
           <Button look="primary" onClick={resumeDraft}>
             Carry on
           </Button>
         </div>
       )}
-      <Box title="Your bookmarks file">
-        <div className="dither flex flex-col items-center gap-4 px-5 py-9 text-center">
-          <input
-            ref={input}
-            type="file"
-            multiple
-            tabIndex={-1}
-            aria-label="Bookmarks file"
-            accept=".html,.htm,.json,.csv,.tsv,.txt,.md"
-            className="sr-only"
-            onChange={(e) => {
-              void upload([...(e.target.files ?? [])])
-              e.target.value = ''
-            }}
-          />
-          <p className="cursor-blink hidden bg-black px-2 text-lg md:block">
-            Drop it anywhere on this page
-          </p>
-          <Button
-            look="primary"
-            className="px-4 py-2 text-lg"
-            onClick={() => input.current?.click()}
+      <div className="paper pixel-edge flex flex-col items-center gap-3 px-5 py-7 text-center">
+        <input
+          ref={input}
+          type="file"
+          multiple
+          tabIndex={-1}
+          aria-label="Bookmarks file"
+          accept=".html,.htm,.json,.csv,.tsv,.txt,.md"
+          className="sr-only"
+          onChange={(e) => {
+            void upload([...(e.target.files ?? [])])
+            e.target.value = ''
+          }}
+        />
+        <p className="hidden font-display text-3xl leading-none md:block">
+          Drop your bookmarks file here
+        </p>
+        <Button
+          look="primary"
+          className="!px-6 !pb-3 !pt-2 font-display text-3xl leading-none"
+          onClick={() => input.current?.click()}
+        >
+          Choose a file
+        </Button>
+        <div className="flex flex-wrap justify-center gap-x-6">
+          <a
+            href="#get-your-file"
+            className="py-1 text-soft underline underline-offset-4 hover:text-ink"
           >
-            Choose a file
-          </Button>
-          <div className="flex flex-wrap justify-center gap-x-4 bg-black px-2">
-            <a
-              href="#get-your-file"
-              className="py-1 text-soft underline underline-offset-4 hover:text-white"
-            >
-              How do I get my file?
-            </a>
-            <button
-              type="button"
-              onClick={trySample}
-              className="py-1 text-soft underline underline-offset-4 hover:text-white"
-            >
-              Try it with sample bookmarks
-            </button>
-          </div>
+            How do I get my file?
+          </a>
+          <button
+            type="button"
+            onClick={trySample}
+            className="py-1 text-soft underline underline-offset-4 hover:text-ink"
+          >
+            Try it with sample bookmarks
+          </button>
         </div>
-      </Box>
+      </div>
     </div>
   )
 }
 
 const STEPS = [
-  ['Upload', 'Export your bookmarks from your browser and drop the file here.'],
-  ['Organise', 'Sort, drag, rename and clean up. Or let buukie suggest folders for you.'],
-  ['Download', 'Save the tidy file and import it back into any browser.'],
+  ['upload', 'Upload', 'Export your bookmarks from your browser and drop the file here.'],
+  [
+    'organise',
+    'Organise',
+    'Sort, drag, rename and clean up. Or let buukie suggest folders for you.',
+  ],
+  ['download', 'Download', 'Save the tidy file and import it back into any browser.'],
 ] as const
 
 const BEFORE = `Bookmarks bar
@@ -173,9 +152,9 @@ const FAQ = [
 export function Landing() {
   return (
     <>
-      <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
-        <span className="text-lg font-extrabold">buukie</span>
-        <nav aria-label="Main" className="flex gap-5">
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
+        <span className="font-display text-4xl leading-none text-candle">buukie</span>
+        <nav aria-label="Main" className="flex gap-6">
           <a href="#questions" className="hover:underline">
             Questions
           </a>
@@ -186,96 +165,107 @@ export function Landing() {
       </header>
 
       <main>
-        <div className="mx-auto max-w-7xl px-5">
-          <HeroTitle />
-          <div className="mt-6 grid items-center gap-10 lg:grid-cols-2">
+        <Library />
+        <div className="wood border-b-4 border-night">
+          <div className="mx-auto grid max-w-6xl items-center px-5 py-10 gap-x-12 gap-y-8 lg:grid-cols-2">
             <div>
-              <h1 className="max-w-[16ch] text-4xl font-extrabold leading-[1.1] tracking-tight md:text-5xl">
+              <h1 className="max-w-[16ch] font-display text-6xl leading-[0.9] md:text-7xl">
                 Sort out your bookmarks
               </h1>
-              <p className="mt-5 max-w-[46ch] text-lg text-soft">
+              <p className="mt-4 max-w-[46ch] text-lg text-soft">
                 Upload the file your browser exports, tidy it up, then download it and import it
                 back. Your bookmarks never leave your device.
               </p>
             </div>
             <UploadBox />
           </div>
-          <div className="mb-8 mt-14">
-            <Shelf />
-          </div>
+        </div>
+
+        <div className="mx-auto max-w-6xl px-5 pb-4 pt-14">
+          <Shelf />
         </div>
 
         <Section title="How it works">
-          <ol className="grid gap-8 md:grid-cols-3">
-            {STEPS.map(([name, what], i) => (
-              <li key={name} className="border-t border-white pt-4">
-                <p className="mb-1 text-xl font-bold">
-                  {i + 1}. {name}
-                </p>
-                <p className="text-soft">{what}</p>
+          <ol className="grid gap-x-10 gap-y-8 md:grid-cols-3">
+            {STEPS.map(([icon, name, what], i) => (
+              <li key={name} className="flex gap-5 md:block">
+                <span className="shrink-0 md:mb-4 md:block">
+                  <StepIcon step={icon} />
+                </span>
+                <div>
+                  <p className="font-display text-3xl leading-none mb-2">
+                    {i + 1}. {name}
+                  </p>
+                  <p className="text-soft">{what}</p>
+                </div>
               </li>
             ))}
           </ol>
         </Section>
 
         <Section title="From this to that">
-          <div className="grid gap-8 md:grid-cols-2">
-            <Box title="Before">
-              <pre className="overflow-x-auto p-6 text-mute">{BEFORE}</pre>
-            </Box>
-            <Box title="After">
-              <pre className="overflow-x-auto p-6">{AFTER}</pre>
-            </Box>
+          {/* The two pages of an open book. */}
+          <div className="paper grid shadow-[0_0_0_8px_#9c3445,0_0_0_12px_#2e1c22] md:mx-2 md:grid-cols-2">
+            <div className="p-6 md:px-9 md:py-8 md:shadow-[inset_-4px_0_0_#b99c6f,inset_-10px_0_0_#d3ba83,inset_-18px_0_0_#e4d2a3]">
+              <h3 className="mb-3 font-display text-3xl leading-none">Before</h3>
+              <pre className="overflow-x-auto font-sans text-soft">{BEFORE}</pre>
+            </div>
+            <div className="border-t-4 border-faint p-6 md:border-0 md:px-9 md:py-8 md:shadow-[inset_4px_0_0_#b99c6f,inset_10px_0_0_#d3ba83,inset_18px_0_0_#e4d2a3]">
+              <h3 className="mb-3 font-display text-3xl leading-none">After</h3>
+              <pre className="overflow-x-auto font-sans">{AFTER}</pre>
+            </div>
           </div>
         </Section>
 
         <Section title="What it can do">
-          <dl>
+          {/* Cards from a library catalogue: title, red rule, notes, and the hole for the rod. */}
+          <dl className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {FEATURES.map(([name, what]) => (
-              <div
-                key={name}
-                className="grid gap-x-8 border-t border-faint py-4 last:border-b md:grid-cols-[18rem_1fr]"
-              >
-                <dt className="font-bold">{name}</dt>
-                <dd className="text-soft">{what}</dd>
+              <div key={name} className="paper pixel-edge flex flex-col px-4 pb-3 pt-3">
+                <dt className="border-b-4 border-pick pb-1 font-display text-3xl leading-none">
+                  {name}
+                </dt>
+                <dd className="mb-4 mt-2 leading-snug text-soft">{what}</dd>
+                <span aria-hidden="true" className="mx-auto mt-auto size-3 bg-night" />
               </div>
             ))}
           </dl>
         </Section>
 
         <Section id="get-your-file" title="Get your bookmarks file">
-          <ExportSteps />
+          <div className="paper pixel-edge p-5 md:p-8">
+            <ExportSteps />
+          </div>
         </Section>
 
         <Section id="questions" title="Questions">
-          <div className="max-w-3xl">
+          <div className="max-w-3xl border-t-4 border-faint">
             {FAQ.map(([q, a]) => (
-              <details key={q} className="group border-t border-faint last:border-b">
-                <summary className="flex gap-4 py-4 font-bold hover:bg-raise">
-                  <span aria-hidden="true" className="text-mute">
-                    <span className="group-open:hidden">[+]</span>
-                    <span className="hidden group-open:inline">[-]</span>
-                  </span>
+              <details key={q} className="group border-b-4 border-faint">
+                <summary className="flex items-center gap-4 px-2 py-3 hover:bg-raise">
+                  <Glyph name="plus" className="size-3.5 shrink-0 text-candle group-open:hidden" />
+                  <Glyph
+                    name="minus"
+                    className="hidden size-3.5 shrink-0 text-candle group-open:block"
+                  />
                   {q}
                 </summary>
-                <p className="max-w-[65ch] pb-5 pl-11 text-soft">{a}</p>
+                <p className="max-w-[60ch] pb-5 pl-9.5 text-soft">{a}</p>
               </details>
             ))}
           </div>
         </Section>
       </main>
 
-      <footer className="mx-auto flex max-w-7xl flex-wrap justify-between gap-x-8 gap-y-3 border-t border-line px-5 py-8 text-mute">
+      <div aria-hidden="true" className="shelf-edge mt-8" />
+      <footer className="mx-auto flex max-w-6xl flex-wrap justify-between gap-x-8 gap-y-3 px-5 py-8 text-mute">
         <span>buukie is free and open source.</span>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
-          <a href={`${import.meta.env.BASE_URL}privacy/`} className="underline hover:text-white">
+          <a href={`${import.meta.env.BASE_URL}privacy/`} className="underline hover:text-ink">
             Privacy
           </a>
-          <a href={REPO} className="underline hover:text-white">
+          <a href={REPO} className="underline hover:text-ink">
             Source code
-          </a>
-          <a href="https://reactbits.dev" className="underline hover:text-white">
-            Animations by React Bits
           </a>
         </nav>
       </footer>

@@ -13,6 +13,7 @@ import {
   useStore,
   useTree,
 } from '../store/store'
+import { Glyph } from '../ui/Pixels'
 import { Button, plural } from '../ui/ui'
 import { deleteItems, titleOf, useVisible } from './actions'
 import { Dialogs } from './dialogs/Dialogs'
@@ -63,14 +64,16 @@ function Header({ searchRef }: { searchRef: React.RefObject<HTMLInputElement | n
   const canUndo = useStore((s) => s.past.length > 0)
   const canRedo = useStore((s) => s.future.length > 0)
   return (
-    <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-2">
-      <button type="button" onClick={goHome} className="text-lg font-extrabold hover:underline">
+    <header className="wood plank flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
+      <button
+        type="button"
+        onClick={goHome}
+        className="font-display text-4xl leading-none text-candle hover:underline"
+      >
         buukie
       </button>
-      <div className="order-last flex w-full min-w-0 items-center border border-line focus-within:border-white md:order-none md:w-auto md:flex-1">
-        <span aria-hidden="true" className="pl-3 text-mute">
-          &gt;
-        </span>
+      <div className="paper pixel-edge order-last mx-1 flex w-full min-w-0 items-center has-focus-visible:outline-3 has-focus-visible:outline-offset-4 has-focus-visible:outline-candle md:order-none md:w-auto md:flex-1">
+        <Glyph name="search" className="ml-3 size-4 shrink-0 text-mute" />
         <input
           ref={searchRef}
           type="search"
@@ -78,7 +81,7 @@ function Header({ searchRef }: { searchRef: React.RefObject<HTMLInputElement | n
           placeholder="Search everything, or try tag:name or site:name"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="w-full min-w-0 bg-transparent px-2 py-1.5 placeholder:text-mute focus-visible:outline-none"
+          className="w-full min-w-0 bg-transparent px-3 py-1 placeholder:text-mute focus-visible:outline-none"
         />
       </div>
       <div className="ml-auto flex items-center gap-1">
@@ -106,22 +109,22 @@ function FolderBar({ shown, flat }: { shown: number; flat: boolean }) {
   const isBar = tree.nodes[folder]?.kind === 'folder' && path.at(-1)?.toolbar
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-faint px-4 py-2">
-      <nav aria-label="Where you are" className="min-w-0 flex-1">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b-4 border-faint px-4 py-2">
+      <nav aria-label="Where you are" className="min-w-64 flex-1">
         {query.trim() ? (
-          <h1 className="font-bold">{plural(shown, 'result')}</h1>
+          <h1 className="font-display text-3xl leading-none">{plural(shown, 'result')}</h1>
         ) : (
           <h1 className="flex min-w-0 flex-wrap items-baseline gap-x-2">
             {path.map((f, i) =>
               i === path.length - 1 ? (
-                <span key={f.id} className="truncate font-bold">
+                <span key={f.id} className="truncate font-display text-3xl leading-none">
                   {titleOf(f)}
                 </span>
               ) : (
                 <span key={f.id} className="flex gap-2">
                   <button
                     type="button"
-                    className="text-mute hover:text-white hover:underline"
+                    className="text-mute hover:text-ink hover:underline"
                     onClick={() => openFolder(f.id)}
                   >
                     {titleOf(f)}
@@ -140,7 +143,7 @@ function FolderBar({ shown, flat }: { shown: number; flat: boolean }) {
           aria-label="Show"
           value={filter}
           onChange={(e) => setFilter(e.target.value as Filter)}
-          className="border border-line bg-black px-2 py-1"
+          className="border-2 border-line bg-ground px-2 py-1"
         >
           {FILTERS.map((f) => (
             <option key={f.id} value={f.id}>
@@ -179,9 +182,9 @@ function SelectionBar() {
     <div
       role="toolbar"
       aria-label="Selected items"
-      className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white px-4 py-2"
+      className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t-4 border-pick bg-raise px-4 py-2"
     >
-      <span className="mr-auto font-bold">{selection.size.toLocaleString()} selected</span>
+      <span className="mr-auto">{selection.size.toLocaleString()} selected</span>
       <Button onClick={() => openDialog({ kind: 'move', ids })}>Move</Button>
       <Button onClick={() => openDialog({ kind: 'tag', ids })}>Tag</Button>
       <Button look="danger" onClick={() => deleteItems(ids)}>
@@ -196,18 +199,18 @@ function SelectionBar() {
 
 function StatusBar({ count }: { count: number }) {
   return (
-    <div className="hidden items-center gap-4 border-t border-faint px-4 py-1 text-sm text-mute md:flex">
+    <div className="wood hidden items-center gap-4 px-4 py-1 text-sm text-mute md:flex">
       <span>{plural(count, 'item')}</span>
       <button
         type="button"
-        className="ml-auto hover:text-white"
+        className="ml-auto hover:text-ink"
         onClick={() => openDialog({ kind: 'palette' })}
       >
         Ctrl K for commands
       </button>
       <button
         type="button"
-        className="hover:text-white"
+        className="hover:text-ink"
         onClick={() => openDialog({ kind: 'shortcuts' })}
       >
         ? for shortcuts
@@ -232,17 +235,17 @@ export default function Organiser() {
   }
 
   return (
-    <div className="flex h-dvh flex-col">
+    <div className="wood flex h-dvh flex-col">
       <Header searchRef={searchRef} />
       <DragArea flat={flat}>
         <div className="flex min-h-0 flex-1">
           <aside
-            className={`w-full shrink-0 flex-col border-r border-line md:flex md:w-72 ${showFolders ? 'flex' : 'hidden'}`}
+            className={`w-full shrink-0 flex-col border-r-4 border-night md:flex md:w-72 ${showFolders ? 'flex' : 'hidden'}`}
           >
             <Sidebar />
           </aside>
           <main
-            className={`min-w-0 flex-1 flex-col md:flex ${showFolders ? 'hidden' : 'flex'}`}
+            className={`paper min-w-0 flex-1 flex-col md:flex ${showFolders ? 'hidden' : 'flex'}`}
             aria-label="Bookmarks in this folder"
           >
             <FolderBar shown={nodes.length} flat={flat} />
@@ -252,7 +255,7 @@ export default function Organiser() {
           </main>
         </div>
       </DragArea>
-      <div className="border-t border-line p-2 text-center md:hidden">
+      <div className="border-t-4 border-night p-2 text-center md:hidden">
         <Button onClick={() => setShowFolders(!showFolders)}>
           {showFolders ? 'Show bookmarks' : 'Show folders and tools'}
         </Button>

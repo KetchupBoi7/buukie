@@ -9,6 +9,7 @@ import {
 import { pathLabel, remove } from '../../lib/tree'
 import type { Id } from '../../lib/types'
 import { commit, useTree } from '../../store/store'
+import { Glyph } from '../../ui/Pixels'
 import { Button, Checkbox, Dialog, plural } from '../../ui/ui'
 import { titleOf } from '../actions'
 
@@ -28,16 +29,14 @@ function Section({
   return (
     <section className="border-b border-faint py-4 first-of-type:pt-0 last:border-0 last:pb-0">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <h3 className="font-bold">{title}</h3>
+        <h3 className="font-display text-2xl leading-none">{title}</h3>
         {action}
       </div>
       <p className="text-mute">{about}</p>
       {children && (
         <details className="group mt-2">
-          <summary className="w-fit text-soft hover:text-white">
-            <span aria-hidden="true" className="inline-block group-open:rotate-90">
-              ▸
-            </span>{' '}
+          <summary className="w-fit text-soft hover:text-ink">
+            <Glyph name="right" className="mr-2 inline-block h-3 group-open:rotate-90" />
             Check the list
           </summary>
           <div className="mt-2 space-y-3">{children}</div>
@@ -67,7 +66,7 @@ export function CleanDialog() {
 
   return (
     <Dialog wide title="Clean up">
-      <p role="status" className={done ? 'mb-4 border border-white px-3 py-2' : 'sr-only'}>
+      <p role="status" className={done ? 'mb-4 border-2 border-ink px-3 py-2' : 'sr-only'}>
         {done}
       </p>
 
@@ -95,7 +94,7 @@ export function CleanDialog() {
         {extra > 0 && (
           <>
             {groups.slice(0, SHOWN).map((g) => (
-              <fieldset key={g.key} className="border-l border-line pl-4">
+              <fieldset key={g.key} className="border-l-4 border-faint pl-4">
                 <legend className="sr-only">Which copy to keep</legend>
                 <p className="truncate text-mute">{g.key}</p>
                 {g.links.map((l) => (
@@ -176,7 +175,7 @@ export function CleanDialog() {
         {tracked.length > 0 && (
           <>
             {tracked.slice(0, SHOWN).map(({ link, cleaned }) => (
-              <div key={link.id} className="break-all border-l border-line pl-4 text-sm">
+              <div key={link.id} className="break-all border-l-4 border-faint pl-4 ">
                 <p className="text-mute line-through">{link.url}</p>
                 <p>{cleaned}</p>
               </div>

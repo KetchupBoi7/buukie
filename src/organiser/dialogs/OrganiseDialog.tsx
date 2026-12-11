@@ -5,6 +5,7 @@ import { childrenOf, isInside, pathLabel, remove } from '../../lib/tree'
 import type { Id } from '../../lib/types'
 import { siteLabel } from '../../lib/url'
 import { closeDialog, commit, useStore, useTree } from '../../store/store'
+import { Glyph } from '../../ui/Pixels'
 import { Button, Checkbox, Dialog, Input, plural } from '../../ui/ui'
 import { titleOf } from '../actions'
 
@@ -100,7 +101,7 @@ export function OrganiseDialog() {
                   />
                   <Input
                     aria-label={`Name for the ${s.name} folder`}
-                    className="!w-44 !py-1 font-bold"
+                    className="!w-44 !py-1"
                     value={name}
                     disabled={!on}
                     onChange={(e) => setNames({ ...names, [s.name]: e.target.value })}
@@ -112,10 +113,8 @@ export function OrganiseDialog() {
                 </div>
                 {on && (
                   <details className="group mt-1 pl-11">
-                    <summary className="w-fit text-mute hover:text-white">
-                      <span aria-hidden="true" className="inline-block group-open:rotate-90">
-                        ▸
-                      </span>{' '}
+                    <summary className="w-fit text-mute hover:text-ink">
+                      <Glyph name="right" className="mr-2 inline-block h-3 group-open:rotate-90" />
                       Check the list
                     </summary>
                     <div className="mt-1">

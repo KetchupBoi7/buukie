@@ -123,7 +123,7 @@ function LinkForm({ link }: { link?: Link }) {
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline hover:text-white"
+              className="underline hover:text-ink"
             >
               Open in a new tab
             </a>
