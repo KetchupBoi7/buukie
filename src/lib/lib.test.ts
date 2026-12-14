@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applySuggestions, categorise, suggest } from './categorise'
+import { CASES } from './categorise.cases'
 import { cleanTracked, findDuplicates, findEmptyFolders, removeDuplicates } from './clean'
 import { parseCsv, parseRows, toCsv } from './csv'
 import { decode, encode, parseHtml, toHtml } from './html'
@@ -364,18 +365,54 @@ describe('auto-organise', () => {
     expect(is('javascript:void 0')).toBe(null)
   })
 
+  it.each(CASES)('%s: %s', (folder, url, title) => {
+    expect(categorise({ url, title }) ?? '-').toBe(folder)
+  })
+
+  const linked = (...urls: string[]) =>
+    urls.map((url) => `<DT><A HREF="https://${url}">${url}</A>`).join('')
+  const plan = (html: string) => {
+    const t = parseHtml(`<DL>${html}</DL>`)
+    const { folders, alone } = suggest(t, t.root, 'all')
+    return [folders.map((f) => `${f.name} ${f.links.length}`), alone.length]
+  }
+
+  it('never makes a folder for one bookmark', () => {
+    expect(plan(linked('github.com', 'gitlab.com', 'reddit.com'))).toEqual([['Dev 2'], 1])
+    expect(plan(linked('reddit.com'))).toEqual([[], 1])
+  })
+
+  it('joins small groups into a broader folder', () => {
+    expect(plan(linked('netflix.com', 'spotify.com', 'nytimes.com/games/wordle'))).toEqual([
+      ['Entertainment 3'],
+      0,
+    ])
+  })
+
+  it('adds one bookmark to a folder that is already there', () => {
+    const html = `<DT><H3>News</H3><DL></DL>${linked('bbc.co.uk/news')}`
+    expect(plan(html)).toEqual([['News 1'], 0])
+  })
+
+  it('treats your own folder names as the right home', () => {
+    const films = `<DT><H3>Films</H3><DL>${linked('netflix.com', 'imdb.com')}</DL>`
+    expect(plan(films)).toEqual([[], 0])
+    expect(plan(films + linked('letterboxd.com'))).toEqual([['Films 1'], 0])
+  })
+
   it('previews, applies, and has nothing left to suggest', () => {
     const t = parseHtml(SAMPLE)
-    const all = suggest(t, t.root, 'all')
+    const all = suggest(t, t.root, 'all').folders
+    expect(all.every((s) => s.links.length > 1)).toBe(true)
     expect(all.length).toBeGreaterThan(5)
     const next = applySuggestions(t, t.root, all)
     expect(linksUnder(next)).toHaveLength(linksUnder(t).length)
-    expect(suggest(next, next.root, 'all')).toEqual([])
+    expect(suggest(next, next.root, 'all').folders).toEqual([])
   })
 
   it('reuses a folder that is already there', () => {
     const t = parseHtml('<DL><DT><H3>dev</H3><DL></DL><A HREF="https://github.com">G</A></DL>')
-    const next = applySuggestions(t, t.root, suggest(t, t.root, 'loose'))
+    const next = applySuggestions(t, t.root, suggest(t, t.root, 'loose').folders)
     expect(titles(next)).toEqual(['dev'])
     expect(titles(next, byTitle(next, 'dev').id)).toEqual(['G'])
   })

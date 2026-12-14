@@ -78,10 +78,22 @@ test.beforeEach(async ({ page }) => {
 
 test('upload, organise, download', async ({ page }) => {
   await upload(page)
+
+  // GitHub would be alone in a new folder, so it stays where it is.
+  await page.getByRole('button', { name: 'Auto-organise' }).click()
+  await expect(page.getByText('1 bookmark will stay put')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Nothing to organise' })).toBeDisabled()
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('button', { name: 'New bookmark' }).click()
+  await page.getByRole('dialog').getByLabel('Link').fill('https://gitlab.com/')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog')).toBeHidden()
+
   await expect(page.getByText('Opened 4 bookmarks')).toBeVisible()
 
   await page.getByRole('button', { name: 'Auto-organise' }).click()
-  await page.getByRole('button', { name: 'Organise 1 bookmark' }).click()
+  await page.getByRole('button', { name: 'Organise 2 bookmarks' }).click()
   await expect(folder(page, 'Dev')).toBeVisible()
 
   const { name, text } = await download(page)
@@ -92,7 +104,7 @@ test('upload, organise, download', async ({ page }) => {
   expect(text).toContain(
     '<A HREF="https://beta.example/?a=1&amp;b=2" ADD_DATE="2000">Beta &amp; co</A>',
   )
-  expect(text.match(/<DT><A /g)).toHaveLength(4)
+  expect(text.match(/<DT><A /g)).toHaveLength(5)
   await expect(page.getByText('Then remove the old ones')).toBeVisible()
 })
 

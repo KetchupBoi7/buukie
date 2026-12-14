@@ -14,13 +14,16 @@ export function OrganiseDialog() {
   const folder = useStore((s) => s.folder)
   const loose = useMemo(() => suggest(tree, folder, 'loose'), [tree, folder])
   const all = useMemo(() => suggest(tree, folder, 'all'), [tree, folder])
-  const [scope, setScope] = useState<Scope>(loose.length ? 'loose' : 'all')
+  const [scope, setScope] = useState<Scope>(
+    // Folders you have already filed are only touched by default when nothing is loose.
+    loose.folders.length || loose.alone.length ? 'loose' : 'all',
+  )
   const [skipFolders, setSkipFolders] = useState<ReadonlySet<string>>(new Set())
   const [skipLinks, setSkipLinks] = useState<ReadonlySet<Id>>(new Set())
   const [names, setNames] = useState<Record<string, string>>({})
   const [tidy, setTidy] = useState(true)
 
-  const suggestions = scope === 'loose' ? loose : all
+  const { folders: suggestions, alone } = scope === 'loose' ? loose : all
   const here = pathLabel(tree, folder)
   const existing = new Set(
     childrenOf(tree, folder).flatMap((n) => (n.kind === 'folder' ? [n.title.toLowerCase()] : [])),
@@ -139,6 +142,22 @@ export function OrganiseDialog() {
         </ul>
       ) : (
         <p>Nothing here needs moving. buukie has no better folder to suggest.</p>
+      )}
+      {alone.length > 0 && (
+        <details className="group mt-4">
+          <summary className="w-fit text-mute hover:text-ink">
+            <Glyph name="right" className="mr-2 inline-block h-3 group-open:rotate-90" />
+            {plural(alone.length, 'bookmark')} will stay put, to avoid folders with one thing inside
+          </summary>
+          <ul className="mt-1 pl-5">
+            {alone.map((l) => (
+              <li key={l.id} className="flex gap-4">
+                <span className="min-w-0 flex-1 truncate">{titleOf(l)}</span>
+                <span className="shrink-0 text-mute">{siteLabel(l.url)}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
     </Dialog>
   )

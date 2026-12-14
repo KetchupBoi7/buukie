@@ -22,7 +22,7 @@ There is no server, account or tracking. Your bookmarks are read inside your bro
 
 - Drag bookmarks and folders, or move them with the keyboard.
 - Create, rename, merge and delete folders. Edit titles and links. Add tags and notes.
-- Auto-organise suggests folders from the sites you saved and shows you the plan first.
+- Auto-organise suggests folders from each link and title, uses the folders you already have, and shows you the plan first.
 - Clean up finds duplicates, empty folders and tracking codes in links.
 - Search with `tag:name` or `site:name`, sort, select several at once, and undo anything.
 - Press `Ctrl K` for every command, or `?` for the shortcuts.
